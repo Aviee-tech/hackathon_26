@@ -1,0 +1,86 @@
+{
+  "folders": [
+    {
+      "name": "🎓 AI Academic Companion",
+      "path": "."
+    },
+    {
+      "name": "📁 Frontend",
+      "path": "./frontend"
+    },
+    {
+      "name": "⚙️ Backend",
+      "path": "./backend"
+    }
+  ],
+  "settings": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.fontSize": 14,
+    "editor.wordWrap": "on",
+    "files.autoSave": "onFocusChange",
+    "emmet.includeLanguages": {
+      "javascript": "javascriptreact"
+    },
+    "workbench.colorTheme": "One Dark Pro",
+    "terminal.integrated.defaultProfile.windows": "Command Prompt",
+    "terminal.integrated.defaultProfile.linux": "bash"
+  },
+  "extensions": {
+    "recommendations": [
+      "esbenp.prettier-vscode",
+      "dbaeumer.vscode-eslint",
+      "mongodb.mongodb-vscode",
+      "humao.rest-client",
+      "ritwickdey.liveserver",
+      "zhuangtongfa.material-theme",
+      "pkief.material-icon-theme",
+      "christian-kohler.npm-intellisense",
+      "ms-vscode.vscode-node-readme"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "node",
+        "request": "launch",
+        "name": "▶ Start Backend Server",
+        "skipFiles": ["<node_internals>/**"],
+        "program": "${workspaceFolder}/backend/server.js",
+        "envFile": "${workspaceFolder}/backend/.env",
+        "cwd": "${workspaceFolder}/backend",
+        "restart": true,
+        "runtimeExecutable": "nodemon",
+        "console": "integratedTerminal"
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Install Backend Dependencies",
+        "type": "shell",
+        "command": "cd backend && npm install",
+        "group": "build",
+        "presentation": { "reveal": "always", "panel": "new" }
+      },
+      {
+        "label": "Start Backend (dev)",
+        "type": "shell",
+        "command": "cd backend && npm run dev",
+        "group": { "kind": "build", "isDefault": true },
+        "presentation": { "reveal": "always", "panel": "shared" },
+        "isBackground": true
+      },
+      {
+        "label": "Open Frontend (Live Server)",
+        "type": "shell",
+        "command": "echo 'Right-click index.html → Open with Live Server'",
+        "group": "build"
+      }
+    ]
+  }
+}

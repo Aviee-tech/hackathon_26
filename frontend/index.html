@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Academic Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-overlay" class="auth-overlay">
+  <div class="auth-glow g1"></div>
+  <div class="auth-glow g2"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark">◈</div>
+      <h1>Academic Companion</h1>
+      <p>AI-powered study intelligence</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Sign In</button>
+      <button class="auth-tab" data-tab="signup">Sign Up</button>
+    </div>
+    <form id="login-form" class="auth-form active">
+      <div class="field-group"><label>Email</label><input type="email" id="login-email" placeholder="you@university.edu" required /></div>
+      <div class="field-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" required /></div>
+      <button type="submit" class="btn-primary full-width"><span class="btn-text">Sign In →</span><span class="btn-loader hidden">…</span></button>
+      <p class="auth-error hidden" id="login-error"></p>
+    </form>
+    <form id="signup-form" class="auth-form">
+      <div class="field-group"><label>Full Name</label><input type="text" id="signup-name" placeholder="Your Name" required /></div>
+      <div class="field-group"><label>Email</label><input type="email" id="signup-email" placeholder="you@university.edu" required /></div>
+      <div class="field-group"><label>Password</label><input type="password" id="signup-password" placeholder="Min. 6 characters" required /></div>
+      <div class="field-group"><label>I am a</label><select id="signup-role"><option value="student">Student</option><option value="job_seeker">Job Seeker</option></select></div>
+      <button type="submit" class="btn-primary full-width"><span class="btn-text">Create Account →</span><span class="btn-loader hidden">…</span></button>
+      <p class="auth-error hidden" id="signup-error"></p>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="s-brand"><span class="s-glyph">◈</span><span class="s-name">Companion</span></div>
+      <button class="theme-btn" id="theme-toggle" title="Toggle theme">☾</button>
+    </div>
+
+    <div class="s-profile-mini" id="s-profile-mini" data-section="profile" style="cursor:pointer">
+      <div class="s-avatar" id="s-avatar">?</div>
+      <div class="s-info">
+        <span class="s-name-text" id="s-name-text">User</span>
+        <span class="s-college" id="s-college-text">—</span>
+      </div>
+    </div>
+
+    <nav class="s-nav">
+      <span class="nav-label">Learn</span>
+      <a href="#" class="nav-item active" data-section="dashboard"><span class="ni">⬡</span>Dashboard</a>
+      <a href="#" class="nav-item" data-section="summarize"><span class="ni">◎</span>Summarize</a>
+      <a href="#" class="nav-item" data-section="quiz"><span class="ni">◇</span>Quiz</a>
+      <a href="#" class="nav-item" data-section="planner"><span class="ni">▣</span>Planner</a>
+
+      <span class="nav-label">Insights</span>
+      <a href="#" class="nav-item" data-section="progress"><span class="ni">△</span>Progress</a>
+      <a href="#" class="nav-item" data-section="spaced-rep"><span class="ni">⬟</span>Spaced Rep</a>
+      <a href="#" class="nav-item" data-section="concept-graph"><span class="ni">✦</span>Mind Map</a>
+
+      <span class="nav-label">Tools</span>
+      <a href="#" class="nav-item" data-section="voice"><span class="ni">○</span>Voice Notes</a>
+      <a href="#" class="nav-item" data-section="job-mode"><span class="ni">◉</span>Job Mode</a>
+
+      <span class="nav-label">Social</span>
+      <a href="#" class="nav-item" data-section="friends"><span class="ni">❋</span>Friends<span class="nav-badge hidden" id="req-nav-badge">0</span></a>
+      <a href="#" class="nav-item" data-section="profile"><span class="ni">◑</span>My Profile</a>
+    </nav>
+
+    <button class="s-logout" id="logout-btn">⊠ Sign Out</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+      <h2 class="tb-title" id="topbar-title">Dashboard</h2>
+      <div class="tb-right">
+        <span class="tb-stat" id="top-streak">🔥 0</span>
+        <span class="tb-stat accent" id="top-accuracy">0%</span>
+        <button class="tb-avatar" id="tb-avatar" data-section="profile">?</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="section-dashboard">
+      <div class="page-hd"><h1>Hello, <span id="dash-name">Scholar</span> 👋</h1><p>Your academic snapshot</p></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="sc-icon" style="--c:#f0b429">◇</div><div class="sc-num" id="stat-quizzes">0</div><div class="sc-lbl">Quizzes</div></div>
+        <div class="stat-card"><div class="sc-icon" style="--c:#3ecf8e">△</div><div class="sc-num" id="stat-accuracy">0%</div><div class="sc-lbl">Accuracy</div></div>
+        <div class="stat-card"><div class="sc-icon" style="--c:#6b8cff">○</div><div class="sc-num" id="stat-streak">0</div><div class="sc-lbl">Streak</div></div>
+        <div class="stat-card"><div class="sc-icon" style="--c:#f06161">⬡</div><div class="sc-num" id="stat-weak">0</div><div class="sc-lbl">Weak Areas</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card"><div class="card-hd"><h3>Subject Performance</h3></div><div class="chart-box"><canvas id="subject-chart"></canvas></div></div>
+        <div class="card"><div class="card-hd"><h3>Activity — 30 Days</h3></div><div class="chart-box"><canvas id="activity-chart"></canvas></div></div>
+        <div class="card"><div class="card-hd"><h3>Peer Comparison</h3></div>
+          <div class="peer-block">
+            <div class="peer-nums"><div class="pn"><div class="pn-val" id="peer-you">0%</div><div class="pn-lbl">You</div></div><div class="peer-vs">vs</div><div class="pn"><div class="pn-val muted" id="peer-avg">0%</div><div class="pn-lbl">Global</div></div></div>
+            <div class="pct-bar"><div class="pct-fill" id="pct-fill" style="width:50%"></div></div>
+            <p class="pct-text" id="pct-text">Top 50% of learners</p>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><h3>Today's Tasks</h3><a href="#" data-section="planner" class="card-link">View →</a></div><div id="dash-tasks"><p class="empty">No active plan.</p></div></div>
+        <div class="card span2"><div class="card-hd"><h3>Weak Areas</h3><span class="badge-r" id="weak-badge">0</span></div><div id="dash-weak" class="tag-cloud"><span class="empty">Take quizzes first.</span></div></div>
+      </div>
+    </section>
+
+    <!-- SUMMARIZE -->
+    <section class="page" id="section-summarize">
+      <div class="page-hd"><h1>Summarize</h1><p>Turn content into structured study notes</p></div>
+      <div class="card">
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="text">✎ Text / Topic</button>
+          <button class="mode-tab" data-mode="pdf">⬆ Upload PDF</button>
+        </div>
+        <div id="sum-text-mode" class="mode-panel active">
+          <div class="field-group"><label>Topic</label><input type="text" id="sum-topic" placeholder="e.g. Photosynthesis…" /></div>
+          <div class="field-group"><label>Content (optional)</label><textarea id="sum-content" rows="7" placeholder="Paste notes or textbook content…"></textarea></div>
+        </div>
+        <div id="sum-pdf-mode" class="mode-panel">
+          <div class="field-group"><label>Topic Name</label><input type="text" id="sum-pdf-topic" placeholder="Chapter 3 - Thermodynamics" /></div>
+          <div class="upload-zone" id="pdf-upload-zone">
+            <input type="file" id="pdf-input" accept=".pdf" class="file-input" />
+            <div class="upload-inner"><div class="upload-ico">⬆</div><p>Drop PDF or click to select</p><span id="pdf-fname" class="upload-hint">Max 10MB</span></div>
+          </div>
+        </div>
+        <button class="btn-primary" id="summarize-btn"><span class="btn-text">✦ Generate Summary</span><span class="btn-loader hidden">Processing…</span></button>
+      </div>
+      <div class="card hidden" id="summary-result">
+        <div class="sum-hero"><h2 id="sum-title">—</h2><div><span class="chip" id="sum-diff">—</span><span class="chip dim" id="sum-time">—</span></div></div>
+        <blockquote id="sum-overview"></blockquote>
+        <div class="sum-grid">
+          <div class="sum-block"><h4>Key Points</h4><ul id="sum-kp"></ul></div>
+          <div class="sum-block"><h4>Definitions</h4><dl id="sum-defs"></dl></div>
+          <div class="sum-block"><h4>Examples</h4><ul id="sum-ex"></ul></div>
+          <div class="sum-block"><h4>Formulas</h4><ul id="sum-form"></ul></div>
+        </div>
+        <button class="btn-secondary" id="quiz-from-sum-btn">◇ Generate Quiz from This</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="page" id="section-quiz">
+      <div class="page-hd"><h1>Quiz Generator</h1><p>AI-generated questions to test knowledge</p></div>
+      <div class="card" id="quiz-setup-card">
+        <div class="field-row">
+          <div class="field-group"><label>Subject</label><input type="text" id="quiz-subject" placeholder="Physics" /></div>
+          <div class="field-group"><label>Topic *</label><input type="text" id="quiz-topic" placeholder="Electromagnetism" /></div>
+          <div class="field-group"><label>Count</label><select id="quiz-count"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div>
+        </div>
+        <div class="field-group"><label>Source Content (optional)</label><textarea id="quiz-content" rows="4" placeholder="Paste content…"></textarea></div>
+        <button class="btn-primary" id="generate-quiz-btn"><span class="btn-text">◇ Generate Quiz</span><span class="btn-loader hidden">Generating…</span></button>
+      </div>
+      <div class="card hidden" id="quiz-active-card">
+        <div class="quiz-hd"><div><div class="quiz-ttl" id="quiz-ttl">Quiz</div><div class="quiz-prog-lbl" id="quiz-prog-lbl">Q1 of 10</div></div><span class="quiz-timer" id="quiz-timer">00:00</span></div>
+        <div class="quiz-track"><div class="quiz-fill" id="quiz-fill"></div></div>
+        <div id="quiz-q-container"></div>
+        <div class="quiz-nav">
+          <button class="btn-secondary" id="quiz-prev">← Prev</button>
+          <button class="btn-secondary" id="quiz-next">Next →</button>
+          <button class="btn-primary" id="quiz-submit" style="display:none">Submit ✓</button>
+        </div>
+      </div>
+      <div class="card hidden" id="quiz-results-card">
+        <div class="res-hero"><div class="res-score" id="res-score">0%</div><div class="res-verdict" id="res-verdict">—</div></div>
+        <div class="res-pills">
+          <div class="res-pill green"><span id="res-correct">0</span><label>Correct</label></div>
+          <div class="res-pill red"><span id="res-wrong">0</span><label>Wrong</label></div>
+          <div class="res-pill"><span id="res-time">—</span><label>Time</label></div>
+        </div>
+        <div id="res-review"></div>
+        <button class="btn-secondary" id="quiz-retake">↺ New Quiz</button>
+      </div>
+      <div class="card"><div class="card-hd"><h3>Recent Quizzes</h3></div><div id="quiz-history"><p class="empty">No quizzes yet.</p></div></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="page" id="section-progress">
+      <div class="page-hd"><h1>Progress</h1><p>Performance breakdown by subject</p></div>
+      <div class="two-col">
+        <div class="card"><div class="card-hd"><h3>Accuracy Radar</h3></div><canvas id="prog-radar"></canvas></div>
+        <div class="card"><div class="card-hd"><h3>Daily Activity</h3></div><canvas id="prog-activity"></canvas></div>
+      </div>
+      <div class="card"><div class="card-hd"><h3>Subject Breakdown</h3></div><div id="subj-breakdown"></div></div>
+    </section>
+
+    <!-- PLANNER -->
+    <section class="page" id="section-planner">
+      <div class="page-hd"><h1>Revision Planner</h1><p>AI-personalized daily schedule</p></div>
+      <div class="card">
+        <div class="field-row">
+          <div class="field-group"><label>Exam Name</label><input type="text" id="plan-name" placeholder="Final Semester" /></div>
+          <div class="field-group"><label>Exam Date</label><input type="date" id="plan-date" /></div>
+          <div class="field-group"><label>Daily Hours</label><select id="plan-hours"><option value="1">1h</option><option value="2" selected>2h</option><option value="3">3h</option><option value="4">4h</option><option value="6">6h</option></select></div>
+        </div>
+        <div class="field-group"><label>Subjects (comma-separated)</label><input type="text" id="plan-subjects" placeholder="Math, Physics, Chemistry…" /></div>
+        <button class="btn-primary" id="gen-plan-btn"><span class="btn-text">▣ Generate Plan</span><span class="btn-loader hidden">Planning…</span></button>
+      </div>
+      <div class="card"><div class="card-hd"><h3>Today's Schedule</h3></div><div id="plan-today"><p class="empty">Generate a plan to see tasks.</p></div></div>
+      <div class="card hidden" id="full-plan-card"><div class="card-hd"><h3>Full Plan <span class="chip" id="plan-chip"></span></h3></div><div id="full-plan"></div></div>
+    </section>
+
+    <!-- VOICE -->
+    <section class="page" id="section-voice">
+      <div class="page-hd"><h1>Voice to Notes</h1><p>Speak — AI structures your notes</p></div>
+      <div class="card voice-card">
+        <div class="voice-visualizer" id="voice-viz">
+          <div class="vring r1"></div><div class="vring r2"></div><div class="vring r3"></div>
+          <button class="voice-btn" id="voice-btn"><span id="mic-ico">🎙</span></button>
+        </div>
+        <p class="voice-status" id="voice-status">Click to start recording</p>
+        <p class="voice-hint">Chrome / Edge only</p>
+        <div class="field-group" style="width:100%;max-width:580px"><label>Transcript</label><textarea id="voice-transcript" rows="5" placeholder="Speech appears here…"></textarea></div>
+        <button class="btn-primary" id="voice-process-btn" disabled><span class="btn-text">✦ Convert to Notes</span><span class="btn-loader hidden">Processing…</span></button>
+      </div>
+      <div class="card hidden" id="voice-result">
+        <h3 id="voice-note-title">Notes</h3>
+        <blockquote id="voice-note-sum"></blockquote>
+        <div class="sum-grid">
+          <div class="sum-block"><h4>Bullet Points</h4><ul id="voice-bullets"></ul></div>
+          <div class="sum-block"><h4>Action Items</h4><ul id="voice-actions"></ul></div>
+          <div class="sum-block"><h4>Keywords</h4><div id="voice-kw" class="tag-cloud"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONCEPT GRAPH -->
+    <section class="page" id="section-concept-graph">
+      <div class="page-hd"><h1>Mind Map</h1><p>Visualize concept relationships</p></div>
+      <div class="card">
+        <div class="field-row">
+          <div class="field-group" style="flex:1"><label>Topic</label><input type="text" id="graph-topic" placeholder="e.g. Machine Learning…" /></div>
+          <button class="btn-primary" id="gen-graph-btn" style="align-self:flex-end;margin-top:0"><span class="btn-text">✦ Generate</span><span class="btn-loader hidden">Mapping…</span></button>
+        </div>
+      </div>
+      <div class="card hidden" id="graph-card"><div class="card-hd"><h3 id="graph-title">Map</h3><div id="graph-legend" class="legend-row"></div></div><div id="graph-canvas" class="graph-canvas"></div></div>
+    </section>
+
+    <!-- JOB MODE -->
+    <section class="page" id="section-job-mode">
+      <div class="page-hd"><h1>Job Seeker Mode</h1><p>Skill gap analysis + roadmap</p></div>
+      <div class="card">
+        <div class="field-group"><label>Job Description</label><textarea id="job-desc" rows="9" placeholder="Paste full job description…"></textarea></div>
+        <div class="field-group"><label>Your Skills (comma-separated)</label><input type="text" id="job-skills" placeholder="Python, React, SQL…" /></div>
+        <button class="btn-primary" id="analyze-job-btn"><span class="btn-text">◉ Analyze Gap</span><span class="btn-loader hidden">Analyzing…</span></button>
+      </div>
+      <div class="card hidden" id="job-result">
+        <div class="job-res-hd">
+          <div><h3 id="job-ttl">Analysis</h3></div>
+          <div class="match-ring-wrap"><svg viewBox="0 0 100 100" class="match-svg"><circle cx="50" cy="50" r="42" class="match-bg"/><circle cx="50" cy="50" r="42" class="match-fg" id="match-ring" stroke-dasharray="0 263.9"/></svg><span class="match-pct" id="match-pct">0%</span></div>
+        </div>
+        <div class="two-col">
+          <div class="card inner"><h4>Missing Skills</h4><div id="miss-skills" class="tag-cloud"></div></div>
+          <div class="card inner"><h4>Required Skills</h4><div id="req-skills" class="tag-cloud"></div></div>
+        </div>
+        <h4 style="margin:1.25rem 0 .5rem">2-Week Roadmap</h4>
+        <div id="job-roadmap"></div>
+        <h4 style="margin:1rem 0 .5rem">Recommendations</h4>
+        <ul id="job-recs" class="recs-list"></ul>
+      </div>
+    </section>
+
+    <!-- SPACED REP -->
+    <section class="page" id="section-spaced-rep">
+      <div class="page-hd"><h1>Spaced Repetition</h1><p>SM-2 algorithm for retention</p></div>
+      <div class="card">
+        <div class="field-row">
+          <div class="field-group"><label>Subject</label><input type="text" id="sr-subject" placeholder="Chemistry" /></div>
+          <div class="field-group" style="flex:2"><label>Topic</label><input type="text" id="sr-topic" placeholder="Balancing Equations" /></div>
+          <button class="btn-secondary" id="sr-add" style="align-self:flex-end">+ Add</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-hd"><h3>Due Today</h3><span class="badge-r" id="sr-due-count">0</span></div><div id="sr-due"><p class="empty">Nothing due!</p></div></div>
+      <div class="card"><div class="card-hd"><h3>All Topics</h3></div><div id="sr-all"><p class="empty">No topics yet.</p></div></div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section class="page" id="section-friends">
+      <div class="page-hd"><h1>Friends</h1><p>Study together, grow together</p></div>
+      <div class="card">
+        <div class="card-hd"><h3>🔍 Find People</h3></div>
+        <div class="search-row">
+          <input type="text" id="friend-search" placeholder="Search by name or email…" class="search-input" />
+          <button class="btn-secondary" id="friend-search-btn">Search</button>
+        </div>
+        <div id="friend-results" class="people-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>Pending Requests</h3><span class="badge-r" id="req-count">0</span></div>
+        <div id="friend-requests"><p class="empty">No pending requests.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>My Friends</h3><span class="chip" id="friends-count">0</span></div>
+        <div id="friends-list" class="people-grid"><p class="empty">No friends yet. Search and connect!</p></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="section-profile">
+      <div class="page-hd"><h1>My Profile</h1><p>Your academic identity</p></div>
+      <div class="profile-layout">
+        <div class="card profile-left">
+          <div class="prof-avatar-wrap">
+            <div class="prof-avatar" id="prof-avatar">?</div>
+            <div class="avatar-color-row" id="avatar-colors"></div>
+          </div>
+          <h2 class="prof-name" id="prof-name-disp">—</h2>
+          <p class="prof-email" id="prof-email-disp">—</p>
+          <p class="prof-bio" id="prof-bio-disp">No bio yet.</p>
+          <div class="prof-links" id="prof-links"></div>
+          <div class="prof-stats">
+            <div class="ps"><span id="ps-quizzes">0</span><label>Quizzes</label></div>
+            <div class="ps"><span id="ps-accuracy">0%</span><label>Accuracy</label></div>
+            <div class="ps"><span id="ps-friends">0</span><label>Friends</label></div>
+          </div>
+        </div>
+        <div class="card profile-right">
+          <div class="card-hd"><h3>Edit Profile</h3></div>
+          <div class="field-group"><label>Full Name</label><input type="text" id="pf-name" placeholder="Your Name" /></div>
+          <div class="field-group"><label>Bio <span id="bio-cnt" style="float:right;color:var(--t3);font-size:0.75rem">0/300</span></label><textarea id="pf-bio" rows="3" placeholder="Tell others about you…" maxlength="300"></textarea></div>
+          <div class="field-group"><label>College / University</label><input type="text" id="pf-college" placeholder="e.g. IIT Bombay" /></div>
+          <div class="field-group"><label>GitHub URL</label><input type="url" id="pf-github" placeholder="https://github.com/username" /></div>
+          <div class="field-group"><label>LinkedIn URL</label><input type="url" id="pf-linkedin" placeholder="https://linkedin.com/in/username" /></div>
+          <div class="field-group"><label>Portfolio URL</label><input type="url" id="pf-portfolio" placeholder="https://yourportfolio.com" /></div>
+          <div class="field-group"><label>Role</label><select id="pf-role"><option value="student">Student</option><option value="job_seeker">Job Seeker</option></select></div>
+          <button class="btn-primary" id="save-profile-btn"><span class="btn-text">✓ Save Profile</span><span class="btn-loader hidden">Saving…</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h3>Weak Areas</h3></div>
+        <div id="prof-weak" class="tag-cloud"><span class="empty">No data yet.</span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toasts" class="toast-container"></div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+### AI Academic Companion — API Tests
+### Requires VS Code REST Client extension
+### Set @token after login
+
+@baseUrl = http://localhost:5000/api
+@token = YOUR_JWT_TOKEN_HERE
+
+### ── AUTH ────────────────────────────────────────────────────
+
+# Signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Test Student",
+  "email": "test@example.com",
+  "password": "password123",
+  "role": "student"
+}
+
+###
+
+# Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+###
+
+# Get current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+###
+
+### ── SUMMARIZE ───────────────────────────────────────────────
+
+# Summarize by topic
+POST {{baseUrl}}/summarize/text
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "topic": "Newton's Laws of Motion",
+  "content": ""
+}
+
+###
+
+# Summarize by content
+POST {{baseUrl}}/summarize/text
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "topic": "Photosynthesis",
+  "content": "Photosynthesis is a process used by plants and other organisms to convert light energy into chemical energy..."
+}
+
+###
+
+### ── QUIZ ────────────────────────────────────────────────────
+
+# Generate quiz
+POST {{baseUrl}}/quiz/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subject": "Biology",
+  "topic": "Photosynthesis",
+  "content": "",
+  "numQuestions": 5
+}
+
+###
+
+# Submit quiz (replace IDs with real ones)
+POST {{baseUrl}}/quiz/submit
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "quizId": "QUIZ_ID_HERE",
+  "answers": [
+    { "questionId": "Q_ID_1", "answer": "A" },
+    { "questionId": "Q_ID_2", "answer": "Carbon dioxide" }
+  ],
+  "timeTaken": 120
+}
+
+###
+
+# Get quiz history
+GET {{baseUrl}}/quiz/history?limit=10
+Authorization: Bearer {{token}}
+
+###
+
+### ── PROGRESS ────────────────────────────────────────────────
+
+# Get full progress data
+GET {{baseUrl}}/progress
+Authorization: Bearer {{token}}
+
+###
+
+# Get weak areas
+GET {{baseUrl}}/progress/weak-areas
+Authorization: Bearer {{token}}
+
+###
+
+### ── PLANNER ─────────────────────────────────────────────────
+
+# Generate revision plan
+POST {{baseUrl}}/planner/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "examName": "Final Semester Exam",
+  "examDate": "2025-12-15",
+  "subjects": ["Math", "Physics", "Chemistry"],
+  "dailyHours": 3
+}
+
+###
+
+# Get today's tasks
+GET {{baseUrl}}/planner/today
+Authorization: Bearer {{token}}
+
+###
+
+# Get active plan
+GET {{baseUrl}}/planner/active
+Authorization: Bearer {{token}}
+
+###
+
+### ── JOB ANALYSIS ────────────────────────────────────────────
+
+POST {{baseUrl}}/job-analysis
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "jobDescription": "We are looking for a Full Stack Developer with experience in React, Node.js, MongoDB, and REST APIs. Knowledge of Docker, AWS, and TypeScript is a plus. Must have 2+ years of experience building production web applications.",
+  "currentSkills": "JavaScript, HTML, CSS, basic Node.js"
+}
+
+###
+
+### ── VOICE NOTES ──────────────────────────────────────────────
+
+POST {{baseUrl}}/voice-notes/summarize
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "transcript": "Today I learned about machine learning, specifically supervised learning where you train a model on labeled data. The key algorithms include linear regression for continuous output and logistic regression for classification problems. I need to practice implementing these in Python."
+}
+
+###
+
+### ── CONCEPT GRAPH ────────────────────────────────────────────
+
+POST {{baseUrl}}/concept-graph
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "topic": "Machine Learning"
+}
+
+###
+
+### ── SPACED REPETITION ────────────────────────────────────────
+
+# Add topic
+POST {{baseUrl}}/spaced-rep/add
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "topic": "Photosynthesis",
+  "subject": "Biology"
+}
+
+###
+
+# Record review (quality 0-5)
+POST {{baseUrl}}/spaced-rep/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "topic": "Photosynthesis",
+  "subject": "Biology",
+  "quality": 4
+}
+
+###
+
+# Get due items
+GET {{baseUrl}}/spaced-rep/due
+Authorization: Bearer {{token}}
+
+###
+
+# Get all tracked items
+GET {{baseUrl}}/spaced-rep/all
+Authorization: Bearer {{token}}
+
+###
+
+### ── HEALTH CHECK ─────────────────────────────────────────────
+
+GET {{baseUrl}}/health
+
+###
